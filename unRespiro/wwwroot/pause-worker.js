@@ -1,9 +1,10 @@
-const cacheName = '1respiro-pause-v2';
+const cacheName = '1respiro-pause-v4';
 const scope = self.registration.scope;
 const home = new URL('./', scope).href;
 const files = [
     './', 'pause.js', 'pause-background.js', 'pause.webmanifest', 'pause-192.png', 'pause-512.png',
-    'app.css', 'unRespiro.styles.css', 'lib/bootstrap/dist/css/bootstrap.min.css'
+    'app.css', 'unRespiro.styles.css', 'lib/bootstrap/dist/css/bootstrap.min.css',
+    'media/breathing-guide.jpg', 'media/breathing-guide-audio.mp4'
 ].map(file => new URL(file, scope).href);
 
 self.addEventListener('install', event => {
@@ -32,6 +33,22 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
         const cache = await caches.open(cacheName);
         const saved = await cache.match(key);
+        // Los navegadores solicitan por rangos los videos, también sin conexión.
+        if (saved && request.headers.has('range') && url.pathname.endsWith('.mp4')) {
+            const bytes = await saved.arrayBuffer();
+            const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range'));
+            if (range) {
+                const start = range[1] ? Number(range[1]) : Math.max(0, bytes.byteLength - Number(range[2]));
+                const end = range[1] && range[2] ? Math.min(Number(range[2]), bytes.byteLength - 1) : bytes.byteLength - 1;
+                if (start > end || start >= bytes.byteLength) {
+                    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${bytes.byteLength}` } });
+                }
+                return new Response(bytes.slice(start, end + 1), {
+                    status: 206,
+                    headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${bytes.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' }
+                });
+            }
+        }
         if (saved && !self.navigator.onLine) return saved;
 
         // En una conexión lenta abrimos la copia local sin demorar la guía.
@@ -50,4 +67,3 @@ self.addEventListener('fetch', event => {
         }
     })());
 });
-

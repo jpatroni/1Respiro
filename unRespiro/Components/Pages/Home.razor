@@ -25,6 +25,9 @@
             <span class="orbit-marker" hidden></span>
         </div>
         <div class="cue">
+            <video class="breathing-video" muted playsinline loop preload="auto" poster="media/breathing-guide.jpg" aria-hidden="true" tabindex="-1">
+                <source src="media/breathing-guide-audio.mp4" type="video/mp4" />
+            </video>
             <svg class="breathing-guide" viewBox="0 0 180 150" aria-hidden="true" focusable="false">
                 <g class="guide-body" stroke-linecap="round" stroke-linejoin="round">
                     <!-- Cabello recogido y cuello -->
@@ -64,10 +67,14 @@
 
     <div class="exercise-actions">
         <div class="feedback">
-            <p class="hint">Inhalá cuando la mano sube. Exhalá cuando baja.</p>
+            <p class="hint">Inhalá cuando los brazos suben. Exhalá cuando bajan.</p>
             <p class="encouragement" role="status" aria-atomic="true"></p>
         </div>
         <button class="action" type="button">Respirá</button>
+        <div class="audio-controls">
+            <button class="toggle-audio" type="button" aria-pressed="true">Sonido activado</button>
+            <label>Volumen <input class="audio-volume" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
+        </div>
         <div class="secondary-actions">
             <button class="switch-guide" type="button">Prefiero otra guía</button>
             <button class="save-pause" type="button">Guardar mi pausa</button>

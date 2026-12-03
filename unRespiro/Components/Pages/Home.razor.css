@@ -183,6 +183,40 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .cue { position: relative; text-align: center; display: grid; }
 .cue-label { font-size: clamp(1rem, 3vw, 1.3rem); }
+.breathing-video { display: none; }
+.audio-controls { grid-row: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .7rem; }
+.audio-controls button { padding: .4rem .8rem; background: #18323d; border: 1px solid #496570; color: var(--ink); }
+.audio-controls label { display: flex; align-items: center; gap: .5rem; font-size: .95rem; }
+.audio-volume { width: 7rem; min-height: 44px; accent-color: var(--accent); }
+.audio-volume:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.exercise-actions .secondary-actions { grid-row: 4; }
+.exercise-actions > .device-options { grid-row: 5; }
+[data-guide="breathing"] .track.video-mode {
+    width: min(100%, 38rem);
+    aspect-ratio: auto;
+    min-height: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+}
+.video-mode .cue { width: 100%; }
+.video-mode:is([data-resting="true"], .video-active) .breathing-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #deddd5;
+}
+.video-mode:is([data-resting="true"], .video-active) .breathing-guide { display: none; }
+.video-mode:is([data-resting="true"], .video-active) .cue-label {
+    padding: .7rem 1rem;
+    font-weight: 650;
+    background: #0c1a27;
+}
+.video-mode:is([data-resting="true"], .video-active) :is(.beat, .fill-window, .orbit) { display: none; }
+.video-mode[data-resting="false"]:not(.video-active) .cue { padding: 2rem 0; }
+@media (max-height: 720px) and (min-width: 640px) {
+    [data-guide="breathing"] .track.video-mode { width: min(100%, 30rem); }
+}
 .beat { font: 400 clamp(1.65rem, 5vw, 3rem)/1.05 Georgia, serif; font-variant-numeric: tabular-nums; min-height: 1.05em; }
 .action {
     grid-row: 1;
@@ -238,7 +272,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .save-status, .device-options p { font-size: 1rem; line-height: 1.45; color: #cfdfdf; margin: 0; }
 .save-status { grid-area: 2 / 1; align-self: center; text-align: start; border-inline-start: 3px solid var(--accent); padding: .3rem .75rem; }
 .save-status:empty { display: none; }
-.exercise-actions > .device-options { grid-row: 4; }
+.exercise-actions > .device-options { grid-row: 5; }
 .device-options summary { color: var(--ink); cursor: pointer; }.device-options p { margin: .45rem .5rem; }
 @media (max-height: 720px) {
     .track { width: min(78vw, clamp(11rem, 38svh, 19rem)); }

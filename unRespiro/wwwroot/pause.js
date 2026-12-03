@@ -6,6 +6,65 @@ const marker = find('.orbit-marker');
 const sides = [...orbit.querySelectorAll('.orbit-label')];
 const squarePhases = sides.map(side => side.textContent.trim());
 const action = find('.action');
+const video = find('.breathing-video');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let videoActive = false;
+let soundEnabled = true;
+const soundButton = find('.toggle-audio');
+const volumeControl = find('.audio-volume');
+function syncSound() {
+    video.muted = !soundEnabled || Number(volumeControl.value) === 0;
+    video.volume = Number(volumeControl.value);
+    soundButton.setAttribute('aria-pressed', String(!video.muted));
+    soundButton.textContent = video.muted ? 'Sonido silenciado' : 'Sonido activado';
+}
+soundButton.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled && Number(volumeControl.value) === 0) volumeControl.value = '0.7';
+    syncSound();
+});
+volumeControl.addEventListener('input', () => {
+    soundEnabled = Number(volumeControl.value) > 0;
+    syncSound();
+});
+syncSound();
+
+function updateVideoCue() {
+    if (!videoActive || !running) return;
+    const nextPhase = video.currentTime < 3.5 ? 0 : 1;
+    if (phase === 1 && nextPhase === 0) cycles++;
+    phase = nextPhase;
+    track.dataset.resting = 'false';
+    track.dataset.expanded = String(phase === 0);
+    find('.cue-label').textContent = phase === 0 ? 'Inhalá' : 'Exhalá';
+}
+
+function stopVideo() {
+    videoActive = false;
+    video.pause();
+    if (video.readyState) video.currentTime = 0;
+    track.classList.remove('video-active');
+}
+
+video.addEventListener('timeupdate', updateVideoCue);
+video.addEventListener('error', () => {
+    const resume = running && videoActive;
+    stopVideo();
+    if (resume) { phase = 0; showPhase(); }
+});
+video.addEventListener('loadeddata', () => {
+    if (running && mode === 'gentle' && !videoActive && !reducedMotion.matches) {
+        stopBreathing();
+        startBreathing();
+    }
+});
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running) stopBreathing();
+});
+window.addEventListener('pagehide', stopBreathing);
+reducedMotion.addEventListener('change', () => {
+    if (running) stopBreathing();
+});
 const storageKey = '1respiro.preferredRhythm';
 const encouragements = ['Seguí así, a tu ritmo.', 'Si querés, aflojá los hombros.', 'Tomate el tiempo que necesites.'];
 const groundingPrompts = [
@@ -34,6 +93,11 @@ function showMode() {
     orbit.classList.toggle('square-orbit', mode === 'square');
     sides.forEach(side => { side.hidden = mode !== 'square'; });
     track.style.setProperty('--phase-duration', mode === 'square' ? '4s' : '5s');
+    track.classList.toggle('video-mode', mode === 'gentle' && !reducedMotion.matches);
+    find('.audio-controls').hidden = mode !== 'gentle' || reducedMotion.matches;
+    find('.hint').textContent = mode === 'square'
+        ? 'Inhalá, sostené, exhalá y sostené. Cuatro segundos por fase.'
+        : 'Inhalá cuando los brazos suben. Exhalá cuando bajan.';
 }
 
 function showPhase() {
@@ -75,6 +139,7 @@ function showPhase() {
 
 function stopBreathing() {
     clearTimeout(timer);
+    stopVideo();
     running = false;
     phase = 0;
     cycles = 0;
@@ -97,6 +162,20 @@ function startBreathing() {
     find('.save-status').textContent = '';
     action.textContent = 'Detener';
     action.classList.add('stop');
+    if (mode === 'gentle' && !reducedMotion.matches && video.readyState >= 2 && !video.error) {
+        videoActive = true;
+        syncSound();
+        video.currentTime = 0;
+        track.classList.add('video-active');
+        updateVideoCue();
+        video.play().catch(() => {
+            if (!videoActive || !running) return;
+            stopVideo();
+            phase = 0;
+            showPhase();
+        });
+        return;
+    }
     showPhase();
 }
 
@@ -107,6 +186,7 @@ function setGuide(grounding) {
     orbit.hidden = grounding;
     find('.grounding-cue').hidden = !grounding;
     find('.modes').disabled = grounding;
+    find('.audio-controls').hidden = grounding || mode !== 'gentle' || reducedMotion.matches;
     find('.save-pause').hidden = grounding;
     find('.end-guide').hidden = !grounding;
     find('.hint').hidden = grounding;

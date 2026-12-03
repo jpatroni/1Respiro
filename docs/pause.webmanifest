@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "1Respiro",
+  "short_name": "1Respiro",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#080f1c",
+  "background_color": "#080f1c",
+  "icons": [
+    {
+      "src": "pause-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pause-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
