@@ -1,0 +1,277 @@
+.respiro {
+    --ink: #eff9f6;
+    --muted: #a9c3cb;
+    --accent: #7de7d5;
+    --line: #45616e;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 53% 39%, #14514e9c, transparent 54%), radial-gradient(ellipse at 32% 54%, #33235067, transparent 55%), #080f1c;
+    min-height: 100svh;
+    padding: clamp(.85rem, 2.5vmin, 1.75rem);
+    display: grid;
+    grid-template-rows: auto .6fr auto auto auto 1.4fr;
+    justify-items: center;
+    row-gap: 0;
+}
+
+.controls { display: contents; }
+.controls > .brand { grid-row: 1; }
+.modes { grid-row: 3; margin-bottom: clamp(.75rem, 1.7svh, 1.1rem); }
+.brand {
+    justify-self: start;
+    align-self: start;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+.brand span {
+    width: .85rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--accent);
+    border-radius: 3px;
+    transform: rotate(12deg);
+}
+
+.modes {
+    display: inline-flex;
+    padding: .25rem;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: #101f2b;
+}
+
+button { min-height: 44px; border-radius: 999px; font-weight: 650; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.modes button { border: 1px solid transparent; background: transparent; color: var(--muted); padding: .45rem clamp(.65rem, 2.8vw, 1.3rem); }
+.modes button[aria-pressed="true"] { background: #1c3b40; border-color: #629b95; color: var(--ink); }
+
+.exercise-actions {
+    grid-row: 5;
+    display: grid;
+    width: min(100%, 31rem);
+    padding: clamp(.85rem, 2.5vw, 1.3rem);
+    margin-top: clamp(.65rem, 1.5svh, 1rem);
+    gap: .65rem;
+    text-align: center;
+    border: 1px solid #3e5c67;
+    border-radius: 1.5rem;
+    background: #10222d;
+    box-shadow: 0 .6rem 2rem #02081144;
+}
+
+.feedback { grid-area: 2 / 1; display: grid; place-items: center; min-height: 1.5em; }
+.exercise-actions:has(.save-status:not(:empty)) .feedback { visibility: hidden; }
+.feedback p { grid-area: 1 / 1; margin: 0; color: #e1efee; font-size: 1.0625rem; line-height: 1.35; }
+.feedback .encouragement { font-weight: 600; }
+.track { container-type: inline-size; grid-row: 4; }
+
+.track {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(82vw, clamp(12.5rem, 43svh, 25rem));
+    aspect-ratio: 1;
+    background: #0c1a27; border-radius: 21%;
+    box-shadow: 0 22px 65px #02071070;
+}
+
+/* El nivel y el gesto de la guía comparten la misma fase y transición. */
+.track[data-expanded="true"] { --breath-level: 1; }
+
+/* Al cambiar de ritmo en plena sesión, el nuevo cuadrado empieza vacío. */
+@starting-style {
+    .track[data-expanded="true"] .breath-fill { transform: translateY(100%); }
+    .track[data-expanded="true"] .guide-forearm { transform: rotate(0deg); }
+    .track[data-expanded="true"] .guide-body { transform: translateY(0); }
+}
+
+.fill-window {
+    position: absolute;
+    inset: 1px;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.breath-fill {
+    position: absolute;
+    inset: 0;
+    border-top: 2px solid #80d7c9;
+    background: linear-gradient(to bottom, #306e73 0%, #1c505c 36%, #173b4d 100%);
+    transform: translateY(calc(100% - var(--breath-level, 0) * 100%));
+}
+
+.breath-fill,
+.guide-body,
+.guide-forearm {
+    transition: transform var(--phase-duration) ease-in-out;
+}
+
+.track[data-resting="true"] :is(.breath-fill, .guide-body, .guide-forearm) {
+    transition: none;
+}
+
+.orbit {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid #7de7d553;
+    box-shadow: 0 0 48px #2eaa9620;
+    pointer-events: none;
+}
+
+.square-orbit { box-shadow: inset 0 0 0 min(4.7vw, 1.65rem) #123643, 0 0 48px #2eaa9633; }
+
+.breathing-guide {
+    display: block;
+    width: min(41cqi, 9.5rem);
+    height: auto;
+    margin: 0 auto .3rem;
+    overflow: visible;
+}
+
+.guide-body,
+.guide-forearm {
+    transform-box: view-box;
+}
+
+.guide-forearm { transform-origin: 139px 117px; }
+
+.guide-body { transform: translateY(calc(var(--breath-level, 0) * -2px)); }
+.guide-forearm { transform: rotate(calc(var(--breath-level, 0) * 46deg)); }
+
+.orbit-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-top: 8%;
+    transform: rotate(var(--turn));
+    color: #a9c8cb;
+    font-size: clamp(.67rem, 2.3vw, .9rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bottom-caption { transform: rotate(180deg); }
+.orbit-label.active { color: #f0fffd; text-shadow: 0 0 10px #7de7d5; }
+
+.orbit-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(.7rem, 2.8vw, 1.1rem);
+    aspect-ratio: 1;
+    border: 2px solid #fff1e4;
+    border-radius: 50%;
+    background: #ffad79;
+    box-shadow: 0 0 0 4px #ffad7929, 0 0 20px #ffad7985;
+    offset-path: inset(0 round 21%);
+    offset-distance: 0%;
+}
+
+.orbit-marker.moving { animation: travel 4s linear both; }
+
+@keyframes travel {
+    from { offset-distance: var(--from); }
+    to { offset-distance: var(--to); }
+}
+
+.cue { position: relative; text-align: center; display: grid; }
+.cue-label { font-size: clamp(1rem, 3vw, 1.3rem); }
+.beat { font: 400 clamp(1.65rem, 5vw, 3rem)/1.05 Georgia, serif; font-variant-numeric: tabular-nums; min-height: 1.05em; }
+.action {
+    grid-row: 1;
+    width: 100%;
+    min-height: 3.6rem;
+    padding: .65rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    border: 1px solid var(--accent);
+    border-radius: 1rem;
+    background: var(--accent);
+    color: #092525;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+[data-guide="breathing"] .action::before {
+    content: "";
+    width: .75em;
+    height: .75em;
+    background: currentColor;
+    clip-path: polygon(12% 0%, 98% 50%, 12% 100%);
+}
+
+.action.stop { background: #20464c; color: var(--ink); }
+[data-guide="breathing"] .action.stop::before { clip-path: inset(8% round 12%); }
+.action:hover { filter: brightness(1.07); }
+@media (prefers-reduced-motion: reduce) {
+    .breath-fill, .guide-body, .guide-forearm { transition: none; }
+    .orbit-marker.moving { animation: none; offset-distance: var(--from); }
+}
+
+.respiro [hidden] { display: none !important; }
+.grounding-cue { position: relative; text-align: center; padding: 12%; color: var(--ink); }
+.grounding-cue h2 { font: 400 clamp(1.6rem, 7cqi, 2.4rem)/1.15 Georgia, serif; margin: .65rem 0; }
+.grounding-count { color: var(--accent); font-weight: 650; }
+.grounding-prompt { font-size: clamp(.94rem, 4cqi, 1.12rem); margin: 0; }
+.secondary-actions { grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.secondary-actions button, .install {
+    min-height: 3.05rem;
+    padding: .55rem .65rem;
+    border: 1px solid #496570;
+    border-radius: .85rem;
+    background: #18323d;
+    color: #eaf7f5;
+    font-size: 1rem;
+    line-height: 1.25;
+}
+.secondary-actions button:hover, .install:hover { background: #21434d; }
+.secondary-actions:has(.save-pause[hidden]):has(.end-guide[hidden]) .switch-guide { grid-column: 1 / -1; }
+.save-status, .device-options p { font-size: 1rem; line-height: 1.45; color: #cfdfdf; margin: 0; }
+.save-status { grid-area: 2 / 1; align-self: center; text-align: start; border-inline-start: 3px solid var(--accent); padding: .3rem .75rem; }
+.save-status:empty { display: none; }
+.exercise-actions > .device-options { grid-row: 4; }
+.device-options summary { color: var(--ink); cursor: pointer; }.device-options p { margin: .45rem .5rem; }
+@media (max-height: 720px) {
+    .track { width: min(78vw, clamp(11rem, 38svh, 19rem)); }
+    .respiro { padding-block: .65rem; }
+    .exercise-actions { padding: .75rem; gap: .5rem; }
+}
+.respiro.personal-background {
+    background-color: #080f1c;
+    background-image: linear-gradient(180deg, #05111bbd, #05111b9e 45%, #05111bd6), var(--personal-background);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.background-options {
+    margin: .5rem 0 1rem;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background-color: #101f2b;
+}
+
+.background-options button {
+    margin: .15rem;
+    padding: .45rem .9rem;
+    border: 1px solid var(--line);
+    background-color: #17353e;
+    color: var(--ink);
+}
+
+.background-options .background-status:empty { display: none; }
+
+@media (max-height: 610px) {
+    .track { width: min(68vw, 32svh); }
+    .respiro { padding-block: .5rem; }
+}

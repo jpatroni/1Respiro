@@ -1,0 +1,46 @@
+@inject NavigationManager Navigation
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="@Navigation.BaseUri" />
+    @if (IsPausePage)
+    {
+        <meta name="theme-color" content="#080f1c" />
+        <link rel="manifest" href="pause.webmanifest" />
+        <link rel="icon" href="pause-192.png" />
+        <link rel="apple-touch-icon" href="pause-192.png" />
+        <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="app.css" />
+        <link rel="stylesheet" href="unRespiro.styles.css" />
+    }
+    else
+    {
+        <ResourcePreloader />
+        <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+        <link rel="stylesheet" href="@Assets["app.css"]" />
+        <link rel="stylesheet" href="@Assets["unRespiro.styles.css"]" />
+        <ImportMap />
+        <link rel="icon" href="favicon.png" />
+    }
+    <HeadOutlet />
+</head>
+<body data-enhance-nav="false">
+    <Routes />
+    @if (IsPausePage)
+    {
+        <script type="module" src="pause.js"></script>
+        <script type="module" src="pause-background.js"></script>
+    }
+    else
+    {
+        <ReconnectModal />
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+    }
+</body>
+</html>
+
+@code {
+    private bool IsPausePage => new Uri(Navigation.Uri).AbsolutePath == new Uri(Navigation.BaseUri).AbsolutePath;
+}
